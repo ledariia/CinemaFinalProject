@@ -15,7 +15,8 @@ public class MovieRepository(ApplicationDbContext context) : IMovieRepository, I
         return await context.Movies
             .AsNoTracking()
             .Include(x => x.Genres)
-                .ThenInclude(x => x.Genre)
+            .ThenInclude(x => x.Genre)
+            .Include(x => x.Images)
             .ToListAsync(cancellationToken);
     }
 

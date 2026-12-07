@@ -77,4 +77,26 @@ public class MoviesController(ISender sender, IMovieQueries movieQueries) : Cont
             m => MovieDto.FromDomainModel(m),
             e => e.ToObjectResult());
     }
+    [HttpPost("{movieId:guid}/images")]
+    public async Task<ActionResult<MovieImageDto>> UploadImage(
+        [FromRoute] Guid movieId,
+        IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        await using var stream = file.OpenReadStream();
+
+        var input = new UploadMovieImageCommand
+        {
+            MovieId = movieId,
+            OriginalName = file.FileName,
+            FileStream = stream,
+            FileSize = file.Length
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<MovieImageDto>>(
+            i => MovieImageDto.FromDomainModel(i),
+            e => e.ToObjectResult());
+    }
 }

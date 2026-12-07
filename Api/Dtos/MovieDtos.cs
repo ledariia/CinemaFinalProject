@@ -22,7 +22,8 @@ public record MovieDto(
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     MovieDetailsDto Details,
-    IReadOnlyList<GenreDto> Genres)
+    IReadOnlyList<GenreDto> Genres,
+    IReadOnlyList<MovieImageDto> Images)
 {
     public static MovieDto FromDomainModel(Movie movie)
         => new(
@@ -35,6 +36,9 @@ public record MovieDto(
             movie.Genres
                 .Where(x => x.Genre is not null)
                 .Select(x => GenreDto.FromDomainModel(x.Genre!))
+                .ToList(),
+            movie.Images
+                .Select(MovieImageDto.FromDomainModel)
                 .ToList());
 }
 
